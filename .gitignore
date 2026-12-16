@@ -1,0 +1,23 @@
+# Java / Maven
+target/
+*.class
+
+# Node / React
+node_modules/
+dist/
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
