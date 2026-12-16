@@ -16,7 +16,7 @@ import { sessionService } from '../../services/sessionService'
 import { userService } from '../../services/userService'
 import { ROLE_LABELS } from '../../utils/constants'
 import { formatDateTime } from '../../utils/format'
-
+import AllocationDashboardCards from '../../components/allocation/AllocationDashboardCards'
 export default function DashboardPage() {
   const { user, hasPermission, hasAnyPermission } = useAuth()
   const [stats, setStats] = useState(null)
@@ -91,6 +91,8 @@ export default function DashboardPage() {
               {stats.roles !== undefined && <div className="stat-card"><span>Roles</span><strong>{stats.roles}</strong><Link to="/roles">Manage roles</Link></div>}
             </div>
         )}
+
+        <AllocationDashboardCards />
         <section className="card">
           <div className="card-head"><h2>Recent account activity</h2><Link to="/login-history">View all</Link></div>
           <LoginHistoryTable rows={recent} loading={!stats && !error} />

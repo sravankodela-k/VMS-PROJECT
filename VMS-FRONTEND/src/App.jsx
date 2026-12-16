@@ -34,6 +34,19 @@ import RequirementDetailPage from './pages/requirements/RequirementDetailPage'
 import RequirementFormPage from './pages/requirements/RequirementFormPage'
 import RequirementsPage from './pages/requirements/RequirementsPage'
 
+
+
+
+
+
+
+import AllocateVendorsPage from './pages/allocations/AllocateVendorsPage'
+import AllocationDetailPage from './pages/allocations/AllocationDetailPage'
+import AllocationRulesPage from './pages/allocations/AllocationRulesPage'
+import AllocationsPage from './pages/allocations/AllocationsPage'
+
+
+
 // Vendor pages
 import ApprovedVendorsPage from './pages/vendors/ApprovedVendorsPage'
 import MyAgencyPage from './pages/vendors/MyAgencyPage'
@@ -86,7 +99,10 @@ export default function App() {
                         />
 
 
-
+                        <Route path="/allocations" element={<ProtectedRoute allowClient anyPermission={['ALLOCATION_VIEW','ALLOCATION_VIEW_OWN']}><AllocationsPage /></ProtectedRoute>} />
+                        <Route path="/allocations/:id" element={<ProtectedRoute allowClient anyPermission={['ALLOCATION_VIEW','ALLOCATION_VIEW_OWN']}><AllocationDetailPage /></ProtectedRoute>} />
+                        <Route path="/requirements/:id/allocate" element={<ProtectedRoute permission="ALLOCATION_CREATE"><AllocateVendorsPage /></ProtectedRoute>} />
+                        <Route path="/allocation-rules" element={<ProtectedRoute permission="ALLOCATION_RULE_MANAGE"><AllocationRulesPage /></ProtectedRoute>} />
 
                         <Route
                             path="/register"

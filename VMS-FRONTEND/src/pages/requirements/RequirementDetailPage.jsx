@@ -1,7 +1,10 @@
 
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
+import AllocationsPanel from '../../components/allocation/AllocationsPanel'
 import Alert from '../../components/common/Alert'
+
 import Badge from '../../components/common/Badge'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import EmptyState from '../../components/common/EmptyState'
@@ -12,6 +15,7 @@ import { TextAreaField, TextField } from '../../components/forms/FormField'
 import RequirementStatusBadge from '../../components/requirement/RequirementStatusBadge'
 import ReasonDialog from '../../components/client/ReasonDialog'
 import DataTable from '../../components/tables/DataTable'
+
 import { useLoader } from '../../hooks/useLoader'
 import { useToast } from '../../hooks/useToast'
 import { saveBlob } from '../../services/clientService'
@@ -34,7 +38,14 @@ export default function RequirementDetailPage() {
     const { id } = useParams()
     const toast = useToast()
     const { data: req, loading, error, reload } = useLoader(() => requirementService.get(id), [id])
-    const [tab, setTab] = useState('overview')
+
+    const { user, hasPermission } = useAuth()
+    const [searchParams] = useSearchParams()
+    const [tab, setTab] = useState(searchParams.get('tab') === 'allocations' ? 'allocations' : 'overview')
+    const showAllocations = user.role !== 'VENDOR' && (Boolean(user.clientId) || hasPermission('ALLOCATION_VIEW'))
+
+    // Vendors only see requirements allocated to them, never who else received them.
+
     const [historyKey, setHistoryKey] = useState(0)
     const [dialog, setDialog] = useState(null) // submit | approve | reject | hold | reopen | close
     const [decisionComment, setDecisionComment] = useState('')
@@ -162,6 +173,9 @@ export default function RequirementDetailPage() {
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => downloadAttachment(d)}>
                         Download
                     </button>
+                    {req.eligibleForAllocation && hasPermission('ALLOCATION_CREATE') && (
+                        <Link className="btn btn-primary btn-sm" to={`/requirements/${req.id}/allocate`}>Allocate vendors</Link>
+                    )}
                     {req.canEdit && (
                         <button type="button" className="btn btn-ghost btn-sm text-danger" onClick={() => setDeletingDoc(d)}>
                             Delete
@@ -197,6 +211,11 @@ export default function RequirementDetailPage() {
                         )}
                     </div>
                     <div className="row-actions">
+                        {req.eligibleForAllocation && hasPermission('ALLOCATION_CREATE') && (
+                            <Link className="btn btn-primary btn-sm" to={`/requirements/${req.id}/allocate`}>
+                                Allocate vendors
+                            </Link>
+                        )}
                         {req.canEdit && (
                             <Link className="btn btn-ghost btn-sm" to={`/requirements/${req.id}/edit`}>
                                 Edit
@@ -252,6 +271,8 @@ export default function RequirementDetailPage() {
                         ['attachments', `Attachments (${req.attachments?.length || 0})`],
                         ['approvals', `Approvals (${req.approvals?.length || 0})`],
                         ['history', 'History'],
+                        ...(showAllocations ? [['allocations', 'Vendor allocations']] : []),
+                        ...(showAllocations ? [['allocations', 'Vendor allocations']] : []),
                     ].map(([key, label]) => (
                         <button
                             key={key}
@@ -421,6 +442,8 @@ export default function RequirementDetailPage() {
                     </div>
                 )}
 
+                {tab === 'allocations' && showAllocations && <AllocationsPanel requirement={req} />}
+                {tab === 'allocations' && showAllocations && <AllocationsPanel requirement={req} />}
                 {tab === 'history' && (
                     <div>
                         {historyLoading ? (

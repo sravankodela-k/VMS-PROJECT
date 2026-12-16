@@ -12,6 +12,8 @@ const ADMIN_NAV = [
   { to: '/clients', label: 'Clients', permission: 'CLIENT_VIEW' },
   { to: '/vendors', label: 'Vendors', permission: 'VENDOR_VIEW' },
   { to: '/requirements', label: 'Requirements', permission: 'REQUIREMENT_VIEW' },
+  { to: '/allocations', label: 'Allocations', permission: 'ALLOCATION_VIEW' },
+  { to: '/allocation-rules', label: 'Allocation rules', permission: 'ALLOCATION_RULE_MANAGE' },
   { to: '/approval-levels', label: 'Approval workflows', permission: 'APPROVAL_CONFIG_MANAGE' },
   { to: '/master-data', label: 'Master data', permission: 'MASTER_DATA_MANAGE' },
   { to: '/users', label: 'Users', permission: 'USER_VIEW' },
@@ -26,7 +28,6 @@ const ACCOUNT_NAV = [
   { to: '/sessions', label: 'Sessions & devices' },
   { to: '/login-history', label: 'My login history' },
 ]
-
 export default function PortalLayout({ portalName }) {
   const { user, logout, hasPermission } = useAuth()
   const navigate = useNavigate()
@@ -74,6 +75,16 @@ export default function PortalLayout({ portalName }) {
                   My agency
                 </NavLink>
             )}
+
+
+            {user.clientId && (
+                <NavLink to="/allocations" className={linkClass}>Vendor allocations</NavLink>
+            )}
+            {user.role === 'VENDOR' && hasPermission('ALLOCATION_VIEW_OWN') && (
+                <NavLink to="/allocations" className={linkClass}>My allocations</NavLink>
+            )}
+
+
             {user.role === 'CLIENT' && (
                 <NavLink to="/approved-vendors" className={linkClass}>
                   Approved vendors
